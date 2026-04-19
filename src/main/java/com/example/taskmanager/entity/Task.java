@@ -38,10 +38,6 @@ public class Task {
     @JoinColumn(name = "owner_user_id", nullable = false)
     private User owner;
 
-    // ========================
-    // JPA LIFECYCLE CALLBACK
-    // ========================
-
     /**
      * Called automatically by JPA before the first persist (INSERT).
      * This ensures createdAt is always set, even if the caller forgets.
@@ -51,10 +47,6 @@ public class Task {
         this.createdAt = LocalDateTime.now();
     }
 
-    // ========================
-    // CONSTRUCTORS
-    // ========================
-
     public Task() {}
 
     public Task(String title, String description, User owner) {
@@ -62,10 +54,6 @@ public class Task {
         this.description = description;
         this.owner = owner;
     }
-
-    // ========================
-    // GETTERS & SETTERS
-    // ========================
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

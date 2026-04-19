@@ -22,18 +22,8 @@ import org.springframework.web.bind.annotation.*;
  *   - @Controller: marks this as a Spring MVC controller
  *   - @ResponseBody: return values are serialized to JSON (not view names)
  *
- * @RequestMapping("/auth") → all endpoints in this class start with /auth
+ * @RequestMapping("/auth"): all endpoints in this class start with /auth
  *
- * AUTHENTICATION FLOW:
- *
- * REGISTRATION:
- *   Client → POST /auth/register {username, password}
- *   Server → creates user with BCrypt password → returns success message
- *
- * LOGIN:
- *   Client → POST /auth/login {username, password}
- *   Server → validates credentials → generates JWT → returns {token: "eyJ..."}
- *   Client → stores token → sends it in "Authorization: Bearer <token>" header
  */
 @RestController
 @RequestMapping("/auth")
@@ -56,9 +46,6 @@ public class AuthController {
      *
      * @RequestBody → tells Spring to deserialize the JSON request body
      * into a RegisterRequest object. Spring uses Jackson (JSON library) for this.
-     *
-     * ResponseEntity<> lets us control the HTTP status code.
-     * HttpStatus.CREATED (201) → resource was successfully created.
      */
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
@@ -86,8 +73,8 @@ public class AuthController {
      *    Spring Security internally:
      *    a. Calls UserService.loadUserByUsername(username) to get the User
      *    b. Uses BCryptPasswordEncoder.matches(rawPassword, storedHash)
-     *    c. If match → returns an authenticated Authentication object
-     *    d. If no match → throws AuthenticationException
+     *    c. If match, returns an authenticated Authentication object
+     *    d. If no match, throws AuthenticationException
      *
      * 3. If successful, we extract the UserDetails from the authenticated token
      *    and generate a JWT.
@@ -97,7 +84,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {
-            // Step 1 & 2: Authenticate (throws if invalid credentials)
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                     request.username(),
@@ -105,11 +91,9 @@ public class AuthController {
                 )
             );
 
-            // Step 3: Generate JWT
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             String token = jwtUtil.generateToken(userDetails);
 
-            // Step 4: Return the JWT
             return ResponseEntity.ok(new AuthResponse(token));
 
         } catch (AuthenticationException e) {

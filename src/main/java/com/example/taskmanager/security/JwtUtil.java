@@ -13,10 +13,6 @@ import java.util.Date;
 /**
  * JwtUtil handles all JWT (JSON Web Token) operations.
  *
- * ═══════════════════════════════════════════════
- * HOW JWT AUTHENTICATION WORKS (step by step):
- * ═══════════════════════════════════════════════
- *
  * 1. User sends POST /auth/login with {username, password}
  * 2. Server validates credentials against the database
  * 3. Server generates a JWT containing the username + expiration
@@ -25,7 +21,7 @@ import java.util.Date;
  * 6. Client stores the JWT (localStorage, cookie, etc.)
  * 7. For every subsequent request, client sends: Authorization: Bearer <token>
  * 8. Server validates the signature and extracts the username
- * 9. If valid → request proceeds. If invalid/expired → 401/403.
+ * 9. If valid -> request proceeds. If invalid/expired -> 401/403.
  *
  * WHY JWT OVER SESSIONS?
  * - Stateless: server doesn't need to store session data in memory
@@ -67,13 +63,6 @@ public class JwtUtil {
 
     /**
      * Generate a JWT for the given user.
-     *
-     * Claims explained:
-     * - subject (sub): the username — the main identifier in the token
-     * - issuedAt (iat): when the token was created
-     * - expiration (exp): when the token becomes invalid
-     * - signWith(key): signs everything with our secret key
-     * - compact(): serializes the JWT to its compact String form
      */
     public String generateToken(UserDetails userDetails) {
         return Jwts.builder()
@@ -87,8 +76,8 @@ public class JwtUtil {
     /**
      * Extract the username from a JWT.
      *
-     * parseSignedClaims() does TWO things:
-     * 1. Verifies the signature (throws if tampered with)
+     * parseSignedClaims() does twothings:
+     * 1. Verifies the signature 
      * 2. Parses the payload and returns the claims
      */
     public String extractUsername(String token) {
@@ -104,9 +93,6 @@ public class JwtUtil {
      * Validate a JWT:
      * 1. Check that the username in the token matches the UserDetails
      * 2. Check that the token hasn't expired
-     *
-     * If the signature is invalid, parseSignedClaims() throws JwtException
-     * before we even reach this point.
      */
     public boolean validateToken(String token, UserDetails userDetails) {
         try {

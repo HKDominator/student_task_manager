@@ -23,15 +23,11 @@ public class User implements UserDetails {
     private String username;
 
     @Column(nullable = false)
-    private String password;  // Always stored as a BCrypt hash, never plaintext!
+    private String password; 
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
-
-    // ========================
-    // CONSTRUCTORS
-    // ========================
 
     /** JPA requires a no-arg constructor (it uses reflection to create instances). */
     public User() {}
@@ -42,9 +38,6 @@ public class User implements UserDetails {
         this.role = role;
     }
 
-    // ========================
-    // UserDetails METHODS
-    // ========================
     // Spring Security calls these during authentication and authorization.
 
     /**
@@ -65,8 +58,6 @@ public class User implements UserDetails {
     @Override
     public String getUsername() { return username; }
 
-    /** All four methods below return true = account is active.
-     *  In a real app you might add an "enabled" column and wire it here. */
     @Override
     public boolean isAccountNonExpired() { return true; }
 
@@ -78,10 +69,6 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() { return true; }
-
-    // ========================
-    // GETTERS & SETTERS
-    // ========================
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
  *
  * An alternative approach is "method-based" security using annotations:
  *   @PreAuthorize("hasRole('ADMIN')")
- * Both work; URL-based is more centralized, method-based is more granular.
  */
 @RestController
 @RequestMapping("/admin")
@@ -29,9 +28,6 @@ public class AdminController {
 
     /**
      * POST /admin/users → Create a new user with a specified role.
-     *
-     * Unlike /auth/register (which always creates ROLE_USER),
-     * this endpoint lets admins create users with any role.
      *
      * Request body example:
      *   { "username": "newadmin", "password": "pass123", "role": "ADMIN" }

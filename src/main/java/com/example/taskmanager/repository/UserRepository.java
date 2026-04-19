@@ -8,18 +8,14 @@ import java.util.Optional;
 /**
  * Spring Data JPA Repository for User entities.
  *
- * HOW THIS WORKS:
  * By extending JpaRepository<User, Long>, Spring auto-generates an implementation
  * at runtime (via a proxy) that provides all standard CRUD methods:
  *   - save(entity), findById(id), findAll(), deleteById(id), count(), etc.
  *
  * The generic parameters are: <EntityType, PrimaryKeyType>
- *
- * CUSTOM QUERY METHODS:
+ * 
  * Spring Data uses "query derivation" — it parses the method name and generates
- * the SQL/JPQL for you:
- *   - findByUsername(String username) → SELECT * FROM users WHERE username = ?
- *   - existsByUsername(String username) → SELECT COUNT(*) > 0 FROM users WHERE username = ?
+ * the SQL/JPQL
  *
  * Optional<User> is used because the user might not exist (no NullPointerException risk).
  *

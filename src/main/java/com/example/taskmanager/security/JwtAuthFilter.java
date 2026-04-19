@@ -17,10 +17,6 @@ import java.io.IOException;
 /**
  * JwtAuthFilter runs ONCE for every incoming HTTP request.
  *
- * ═══════════════════════════════════════════════
- * THE FILTER CHAIN CONCEPT:
- * ═══════════════════════════════════════════════
- *
  * In Spring Security, HTTP requests pass through a CHAIN of filters:
  *
  *   HTTP Request → [CorsFilter] → [JwtAuthFilter] → [AuthorizationFilter] → Controller
@@ -30,10 +26,10 @@ import java.io.IOException;
  *   - Decide to block the request (don't call filterChain.doFilter())
  *   - Pass the request to the next filter (call filterChain.doFilter())
  *
- * OUR FILTER'S JOB:
+ * FILTER'S JOB:
  * 1. Check if the request has an "Authorization: Bearer <token>" header
- * 2. If yes → validate the JWT and set the authenticated user in SecurityContext
- * 3. If no → do nothing (the request continues unauthenticated)
+ * 2. If yes, validate the JWT and set the authenticated user in SecurityContext
+ * 3. If no, do nothing (the request continues unauthenticated)
  *
  * WHY OncePerRequestFilter?
  * In servlet containers, a request can pass through a filter multiple times
@@ -62,7 +58,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
 
-        // ── STEP 1: Extract the Authorization header ──
         final String authHeader = request.getHeader("Authorization");
 
         // If no header, or header doesn't start with "Bearer ", skip this filter.
@@ -72,35 +67,29 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // ── STEP 2: Extract the JWT (everything after "Bearer ") ──
         final String jwt = authHeader.substring(7);
 
-        // ── STEP 3: Extract username from the JWT ──
         final String username;
         try {
             username = jwtUtil.extractUsername(jwt);
         } catch (Exception e) {
-            // Invalid token (bad signature, malformed, etc.) → continue unauthenticated
             filterChain.doFilter(request, response);
             return;
         }
 
-        // ── STEP 4: If we got a username AND no one is already authenticated ──
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // Load full user details from the database
             UserDetails userDetails = userService.loadUserByUsername(username);
 
             // Validate: does the token match this user and is it not expired?
             if (jwtUtil.validateToken(jwt, userDetails)) {
 
-                // ── STEP 5: Create an authentication token and set it ──
                 // UsernamePasswordAuthenticationToken is Spring's standard way
                 // to represent "this user is authenticated with these roles".
                 UsernamePasswordAuthenticationToken authToken =
                     new UsernamePasswordAuthenticationToken(
-                        userDetails,               // principal (the user)
-                        null,                       // credentials (null = already verified)
+                        userDetails,               
+                        null,                       //(null = already verified)
                         userDetails.getAuthorities() // roles/permissions
                     );
 
@@ -116,7 +105,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
 
-        // ── STEP 6: Continue to the next filter / controller ──
         filterChain.doFilter(request, response);
     }
 }

@@ -23,19 +23,11 @@ import java.util.List;
  * @AuthenticationPrincipal:
  * This annotation injects the currently authenticated user directly into
  * the method parameter. Spring Security extracts it from the SecurityContext
- * (which was set by our JwtAuthFilter).
+ * (which was set by JwtAuthFilter).
  *
  * It's equivalent to:
  *   User user = (User) SecurityContextHolder.getContext()
  *                .getAuthentication().getPrincipal();
- * But much cleaner.
- *
- * HTTP METHOD SEMANTICS:
- * - GET    → retrieve data (safe, idempotent)
- * - POST   → create new resource
- * - DELETE  → remove a resource
- * - PUT    → replace a resource entirely
- * - PATCH  → update part of a resource
  */
 @RestController
 @RequestMapping("/tasks")
@@ -48,10 +40,7 @@ public class TaskController {
     }
 
     /**
-     * GET /tasks/my → Get the current user's tasks.
-     *
-     * @AuthenticationPrincipal User user → Spring injects the logged-in User entity.
-     * We pass user.getId() to the service to filter tasks.
+     * @AuthenticationPrincipal User user : Spring injects the logged-in User entity.
      */
     @GetMapping("/my")
     public ResponseEntity<List<TaskResponse>> getMyTasks(
@@ -61,9 +50,6 @@ public class TaskController {
 
     /**
      * POST /tasks → Create a new task for the current user.
-     *
-     * The task is automatically owned by whoever is authenticated.
-     * HttpStatus.CREATED (201) = "a new resource was created".
      */
     @PostMapping
     public ResponseEntity<TaskResponse> createTask(
@@ -78,7 +64,6 @@ public class TaskController {
      *
      * SecurityConfig restricts this to ROLE_ADMIN.
      * If a ROLE_USER tries to access this, they get 403 Forbidden
-     * BEFORE this method even runs.
      */
     @GetMapping
     public ResponseEntity<List<TaskResponse>> getAllTasks() {
@@ -89,7 +74,6 @@ public class TaskController {
      * DELETE /tasks/{id} → Delete a task by ID (admin only).
      *
      * @PathVariable extracts {id} from the URL.
-     * Example: DELETE /tasks/5 → id = 5
      *
      * 204 No Content = "successfully deleted, nothing to return".
      */
